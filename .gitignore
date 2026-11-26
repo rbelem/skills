@@ -5,4 +5,6 @@ __pycache__/
 *.py[cod]
 
 # Test dependencies for the pstack scripts trees (see scripts/test-pstack.sh).
+# Covers pstack/skills/*/scripts/node_modules too; these are vendored installs,
+# not source, and excluding them keeps upstream-vs-fork diffs readable.
 node_modules/

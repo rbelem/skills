@@ -29,6 +29,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install SkillSpector
         run: |
           python -m pip install --upgrade pip
@@ -36,6 +40,9 @@ jobs:
 
       - name: Skill structure check
         run: ./scripts/check-skills.sh
+
+      - name: pstack port residue check
+        run: node scripts/port-pstack.mjs --residue-only
 
       - name: SkillSpector scan
         run: ./scripts/scan-skills.sh

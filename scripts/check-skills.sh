@@ -106,10 +106,61 @@ for skill in "${skills[@]}"; do
   fi
 done
 
+# --- Nested pstack pass ----------------------------------------------------
+# The default discovery above is one level deep, so pstack/skills/*,
+# pstack/agents/*.md and pstack/commands/*.md are otherwise unchecked. Those
+# files install as skills, agents and slash commands, so malformed frontmatter
+# reaches users the same way. Check only the structural invariant: the YAML
+# block opens on line 1 and has a description; skills and agents also need a
+# name matching their file/directory. Commands intentionally have no name.
+# Judgement about prose is SkillSpector's job, not this script's.
+check_nested_file() {
+  local file=$1 expected=$2 need_name=$3
+  if [ ! -f "$file" ]; then
+    fail "$file: missing"
+    return
+  fi
+  if [ "$(head -n 1 "$file")" != '---' ]; then
+    fail "$file: frontmatter must open with --- on line 1"
+    return
+  fi
+  local name description
+  name=$(frontmatter_value "$file" "name")
+  description=$(frontmatter_value "$file" "description")
+  if [ "$need_name" = yes ]; then
+    if [ -z "$name" ]; then
+      fail "$file: frontmatter has no 'name'"
+    elif [ -n "$expected" ] && [ "$name" != "$expected" ]; then
+      fail "$file: frontmatter name '$name' does not match '$expected'"
+    fi
+  fi
+  [ -n "$description" ] || fail "$file: frontmatter has no 'description'"
+}
+
+nested=0
+if [ -d pstack/skills ]; then
+  for dir in pstack/skills/*/; do
+    dir=${dir%/}
+    [ -f "$dir/SKILL.md" ] || continue
+    check_nested_file "$dir/SKILL.md" "${dir##*/}" yes
+    nested=$((nested + 1))
+  done
+  for file in pstack/agents/*.md; do
+    [ -f "$file" ] || continue
+    check_nested_file "$file" '' yes
+    nested=$((nested + 1))
+  done
+  for file in pstack/commands/*.md; do
+    [ -f "$file" ] || continue
+    check_nested_file "$file" '' no
+    nested=$((nested + 1))
+  done
+fi
+
 if [ "$violations" -gt 0 ]; then
   printf 'structure-check: %d violation(s), %d note(s)\n' "$violations" "$notes"
   exit 1
 fi
 
-printf 'structure-check: OK (%d skill(s), %d note(s))\n' "${#skills[@]}" "$notes"
+printf 'structure-check: OK (%d top-level skill(s), %d nested file(s), %d note(s))\n' "${#skills[@]}" "$nested" "$notes"
 exit 0
