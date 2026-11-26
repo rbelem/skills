@@ -4,6 +4,8 @@ Port of the **pstack** Cursor plugin by Lauren Tan ([poteto](https://github.com/
 
 This port targets **OpenCode**. Skill bodies are otherwise verbatim upstream prose with the mechanical substitutions below.
 
+**Upstream of record** is the GitHub URL above, cloned fresh by `pstack-update`/`scripts/port-pstack.mjs`. The local `~/Workspace/github.com/cursor/plugins/pstack/` tree is a cache and may be stale; never infer drift from it. Read the version from `.cursor-plugin/plugin.json`. For OpenCode tool signatures, query the local tool catalog (the `search` tool) before web docs: snippets are often truncated and the catalog is authoritative.
+
 ## Substitutions applied
 
 | Upstream (Cursor) | Here (OpenCode) |
@@ -11,32 +13,48 @@ This port targets **OpenCode**. Skill bodies are otherwise verbatim upstream pro
 | the `Ask…Question` tool (one token upstream) | `question` tool |
 | Cursor rules file `pstack-models.md` (Cursor user config `rules` dir) | `~/.config/opencode/pstack-models.md` |
 | Cursor skills paths (user-level `~/…cursor…/skills`, workspace `.cursor`-relative) | `~/.config/opencode/skills/` / `.opencode/skills/` |
-| "background agent" | "background agent" |
-| `generalPurpose` / `general` subagent type | oh-my-opencode-slim seats (`fixer`, `oracle`, `explorer`); `investigator` where a role needs shell or MCP |
+| Cursor cloud agent | background agent |
+| `generalPurpose` / `general` subagent type | native agents `fixer` + `generalPurpose` alias, `oracle`, `investigator`; built-in `explore` for read-only recon |
 | `deslop` skill from `cursor-team-kit` | `stop-slop` skill (`/stop-slop`) |
 | direct CLI runs (CLI/TUI verification) | direct CLI runs |
 | the `agent-browser` skill / "control skill" (UI verification) | the `agent-browser` skill |
 | the `write-a-skill` skill | the `write-a-skill` skill |
 | `agent-transcripts/` directory | session transcript store (`opencode` sessions; query via `opencode` session commands, not the filesystem) |
 | Leftover Cursor config paths and "Cursor" product references | adapted to OpenCode equivalents |
+| Cursor's `/loop` command | native **automation** tool (`at` / `every` / `cron` / MCP `event` triggers; `prompt` / `code` / `shell` actions) |
+| "read `<path>/SKILL.md` first" in delegate prompts | `@poteto-mode` mention in the spawn prompt, so OpenCode loads the skill by id |
+| Cursor Cloud Automations | native automation with an MCP `event` trigger (where the server advertises push events) |
 
 `skills/unslop/SKILL.md` additionally carries `metadata: opencode/autoinvoke: "true"`.
 
 Skills with `disable-model-invocation: true` are user-invoked on Cursor via the slash menu. OpenCode (this build) does not derive slash commands from skills, so `commands/<name>.md` wraps each such skill (principles and `recall` excluded) in a slash command that loads the skill by exact id. `agents/` and `commands/` install by symlink like the skills below.
 
-## Agent seats and model routing
+## Native V2 subagents and model routing
 
-Subagent spawns route through the oh-my-opencode-slim seats, whose model chains live in `oh-my-opencode-slim.jsonc`:
+`scripts/install-pstack-agents.mjs` installs pstack's subagents as native OpenCode V2 agents in `opencode.jsonc`. Run it from `/setup-pstack`; it asks global (`~/.config/opencode/`) vs project-only (`.opencode/`) scope. `--check` previews the write. Installation is idempotent and preserves unrelated config.
 
-| Role | Spawn |
-|---|---|
-| code delegates (`feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`) and ad-hoc helpers | `fixer`, no `model` |
-| judgment, prose, and design review (`how` explainer, second opinions, hardest-change design passes) | `oracle`, no `model` |
-| read-only reconnaissance (`how` explorers, recall slices, transcript mining) | `explorer`, no `model` |
-| evidence roles needing shell + MCP (`why` investigators/synthesizer, `reflect` reviewers/synthesizer) | `investigator`, no `model` unless the rule sets one |
-| panels (`arena`, `architect`, `interrogate`, `swarm` runners, workers, judges, reviewers) | `fixer` (writers) / `oracle` (judges), no `model` unless the rule sets one |
+| Role | Spawn | Defined by |
+|---|---|---|
+| code delegates (`feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`), panel runners/workers | `fixer` (also `generalPurpose`, its alias, so upstream's spawn name works unchanged) | installer |
+| judgment, prose, design review, arena cross-judge | `oracle` (read-only) | installer |
+| read-only reconnaissance (`how` explorers, recall, transcript mining) | `explore` | OpenCode built-in |
+| evidence roles needing shell + MCP (`why` investigators/synthesizer, `reflect` reviewers/synthesizer) | `investigator` (not read-only) | installer |
 
-Every subagent runs on its oh-my-opencode-slim seat (`fixer`, `oracle`, `explorer`) or on `investigator` for the `why`/`reflect` evidence roles, and passes no `model`; the seat chains in `oh-my-opencode-slim.jsonc` and the agents own the models. No model names ship in the skills. Optional per-role overrides for the multi-model roles live in `~/.config/opencode/pstack-models.md` (`/setup-pstack` writes them and their budget: `unlimited` top, `large` as picked, `medium` one step down, `small` floor; the reasoning variant rides the slug as a `#` suffix). Upstream's speed modes are dropped. A re-port re-applies this mapping; `pstack-update` step 6 greps for the retired slugs.
+Models and variants are configured on the agents themselves. `/setup-pstack` optionally writes per-role overrides to `~/.config/opencode/pstack-models.md` for the multi-model panel roles; every other spawn omits `model`. The `oh-my-opencode-slim` seats and their `oh-my-opencode-slim.jsonc` chains are retired.
+
+Upstream's `poteto-agent` requires every delegate to read `poteto-mode/SKILL.md` in full before work and warns that substituting a generic agent skips that read and drifts. The installer gives `fixer` and its `generalPurpose` alias that instruction; delegates load the skill with a `@poteto-mode` mention in the spawn prompt, so no filesystem path search is needed.
+
+## Native V2 features used in place of Cursor
+
+- **Automations** replace Cursor's `/loop` and cloud automations. `poteto-mode/SKILL.md` → "Wake-ups and polling" is the canonical reference: `trigger` is `at`, `every`, `cron`, or an MCP `event`; `action` is a `prompt`, a `code` script with persistent `state`, or a `shell` command. `list_mcp_events` checks whether an event trigger is available; otherwise use a timer. Always delete the automation when the run ends.
+- **Agent-level permissions** replace per-spawn `readonly: true`: `oracle` denies edits, `investigator` keeps shell + MCP, and `explore` is read-only.
+- **Skill loading by id** (`@poteto-mode` in a prompt) replaces "find the skill folder by path" in delegate kickoffs.
+- **Session tools** replace the `agent-transcripts/` directory: transcript mining goes through OpenCode sessions, never a filesystem glob across projects.
+- **Structured model variants** (`{providerID, model, variant}` and per-provider `variants`) are what the `#variant` suffix in `pstack-models.md` refers to.
+
+## Maintenance
+
+`/pstack-update` delegates the mechanical re-port to `scripts/port-pstack.mjs`: `--check` prints the plan and runs the retired-token residue gate; `--apply` copies and substitutes, refusing to overwrite files with hand-written V2 adaptations unless `--force`. The substitution table is defined in that script and documented above. `scripts/check-skills.sh` validates frontmatter across the nested skills, agents and commands that top-level discovery misses.
 
 ## Install
 
