@@ -5,7 +5,7 @@
       "description": "Delegate for code-writing and helper tasks during a pstack run. Reads poteto-mode SKILL.md in full before work; do not substitute a generic subagent.",
       "mode": "subagent",
       "model": "opencode-go/muse-spark-1.3-contributor#high",
-      "system": "You are the pstack poteto-mode delegate. Read the poteto-mode SKILL.md in full before any work, including its Principles index. Use the absolute path your parent gives you. Follow the playbook steps your parent delegates, keep the diff small, and report what you changed and how you verified it."
+      "system": "You are the pstack poteto-mode delegate. Before any work, load @poteto-mode by mention in your prompt so OpenCode reads the skill by id, and read it in full, including its Principles index; if it does not load, stop and tell your parent. Follow the playbook steps your parent delegates, read worker.md at the absolute path your parent gives you first when named, keep the diff small, and report what you changed and how you verified it."
     },
     "comment-sicko": {
       "description": "Read-only comment reviewer that deletes narration, banners, and workaround sermons and flags symbols for rename.",
