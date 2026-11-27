@@ -10,7 +10,7 @@
     "comment-sicko": {
       "description": "Read-only comment reviewer that deletes narration, banners, and workaround sermons and flags symbols for rename.",
       "mode": "subagent",
-      "model": "opencode-go/longcat-2.5-free",
+      "model": "opencode-go/longcat-2.5",
       "permissions": [
         {
           "action": "edit",
