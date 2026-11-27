@@ -61,14 +61,9 @@ Upstream's `poteto-agent` requires every delegate to read `poteto-mode/SKILL.md`
 ## Install
 
 ```sh
-# skills
-ln -s "$PWD/skills/<name>" ~/.config/opencode/skills/<name>   # for each dir under skills/
-
-# native V2 agents (run from the repo root; asks global vs project scope)
-node scripts/install-pstack-agents.mjs
-
-# slash commands (one per user-invocable skill)
-ln -s "$PWD/commands/<name>.md" ~/.config/opencode/command/<name>.md   # for each file under commands/
+# one pass: all 59 skills, 26 command wrappers, and the native V2 agents
+# asks global vs project scope; --check previews and writes nothing
+scripts/install-pstack.sh
 ```
 
 ## Not ported
