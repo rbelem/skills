@@ -11,7 +11,7 @@ Two jobs, in order: install the subagents as native OpenCode V2 agents, then wri
 
 ### 1. Install the subagents
 
-Run the installer from the fork root: `node scripts/install-pstack-agents.mjs`. It asks whether to install globally (`~/.config/opencode/opencode.jsonc`) or project-only (`.opencode/opencode.jsonc`), and writes `fixer`, its `generalPurpose` alias, `oracle`, and `investigator`. Read-only reconnaissance uses OpenCode's built-in `explore`; no custom definition is needed. The installer preserves unrelated config and is idempotent. `--check` previews the write. Tell the user to run `/reload` so OpenCode picks up the agents.
+Run the installer from the fork root: `node scripts/install-pstack-agents.mjs`. It asks whether to install globally (`~/.config/opencode/opencode.jsonc`) or project-only (`.opencode/opencode.jsonc`), and writes `fixer`, its `generalPurpose` alias, `oracle`, `investigator`, `comment-sicko` (required by `/no-comments`), and `poteto-agent`. Read-only reconnaissance uses OpenCode's built-in `explore`; no custom definition is needed. The installer preserves unrelated config and is idempotent. `--check` previews the write. Tell the user to run `/reload` so OpenCode picks up the agents.
 
 ### 2. Detect available models
 

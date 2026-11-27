@@ -27,7 +27,7 @@ This port targets **OpenCode**. Skill bodies are otherwise verbatim upstream pro
 
 `skills/unslop/SKILL.md` additionally carries `metadata: opencode/autoinvoke: "true"`.
 
-Skills with `disable-model-invocation: true` are user-invoked on Cursor via the slash menu. OpenCode (this build) does not derive slash commands from skills, so `commands/<name>.md` wraps each such skill (principles and `recall` excluded) in a slash command that loads the skill by exact id. `agents/` and `commands/` install by symlink like the skills below.
+Skills with `disable-model-invocation: true` are user-invoked on Cursor via the slash menu. OpenCode (this build) does not derive slash commands from skills, so `commands/<name>.md` wraps each such skill (principles and `recall` excluded) in a slash command that loads the skill by exact id. Agents install through `scripts/install-pstack-agents.mjs` as native V2 agents (see below); `pstack/agents/` keeps their Markdown definitions for portability.
 
 ## Native V2 subagents and model routing
 
@@ -39,6 +39,8 @@ Skills with `disable-model-invocation: true` are user-invoked on Cursor via the 
 | judgment, prose, design review, arena cross-judge | `oracle` (read-only) | installer |
 | read-only reconnaissance (`how` explorers, recall, transcript mining) | `explore` | OpenCode built-in |
 | evidence roles needing shell + MCP (`why` investigators/synthesizer, `reflect` reviewers/synthesizer) | `investigator` (not read-only) | installer |
+| `/no-comments` reviewer | `comment-sicko` (read-only) | installer |
+| full poteto-mode delegate for playbook steps | `poteto-agent` | installer |
 
 Models and variants are configured on the agents themselves. `/setup-pstack` optionally writes per-role overrides to `~/.config/opencode/pstack-models.md` for the multi-model panel roles; every other spawn omits `model`. The `oh-my-opencode-slim` seats and their `oh-my-opencode-slim.jsonc` chains are retired.
 
@@ -62,9 +64,8 @@ Upstream's `poteto-agent` requires every delegate to read `poteto-mode/SKILL.md`
 # skills
 ln -s "$PWD/skills/<name>" ~/.config/opencode/skills/<name>   # for each dir under skills/
 
-# agents
-ln -s "$PWD/agents/poteto-agent.md" ~/.config/opencode/agent/poteto-agent.md
-ln -s "$PWD/agents/comment-sicko.md" ~/.config/opencode/agent/comment-sicko.md
+# native V2 agents (run from the repo root; asks global vs project scope)
+node scripts/install-pstack-agents.mjs
 
 # slash commands (one per user-invocable skill)
 ln -s "$PWD/commands/<name>.md" ~/.config/opencode/command/<name>.md   # for each file under commands/

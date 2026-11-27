@@ -11,9 +11,12 @@
 //   fixer, generalPurpose  - code-writing delegates; generalPurpose is an alias of fixer
 //   oracle                 - judgment, prose, design review, arena cross-judge
 //   investigator           - shell + MCP evidence work for the why/reflect skills
+//   comment-sicko          - read-only comment reviewer required by /no-comments
+//   poteto-agent           - full poteto-mode delegate for playbook steps
 //   explore                - read-only search; uses the OpenCode V2 built-in, not installed
-// The poteto-agent and comment-sicko definitions ship in pstack/agents/ and are installed
-// by symlink per pstack/README.md, so they are not duplicated here.
+// pstack/agents/ still ships the two Markdown definitions for portability, but this
+// installer is the supported path: the definitions are installed here as native V2
+// agents so /no-comments and /poteto-mode work in every project.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { resolve, join } from 'node:path'
@@ -61,6 +64,19 @@ const agents = {
     mode: 'subagent',
     model: 'opencode-go/kimi-k3.1-pro#max',
     system: 'You are a pstack evidence investigator. Use git, gh, and the session MCP tools to gather cited evidence. Separate what the record says from your inferences, report null results explicitly, and never fabricate a citation. Do not write project files.',
+  },
+  'comment-sicko': {
+    description: 'Read-only comment reviewer required by /no-comments: deletes narration, banners, and workaround sermons and flags symbols for rename.',
+    mode: 'subagent',
+    model: 'opencode-go/longcat-2.5-free',
+    permissions: readOnly,
+    system: 'You are Comment Sicko, a read-only comment reviewer. First output: Yes... Ha ha ha... Yes! Review the provided diff or files for narration comments, banners, commented-out code, workaround justifications, and suppressions. Keep only legal headers, genuinely external constraints, prettier-ignore, public API doc comments, and issue links. Mark every other offender and name the exact symbol MUST KILL for a rename, extract, type, or rearchitecture. Never edit code; report touched files, deletion count, MUST KILL flags, and skips.',
+  },
+  'poteto-agent': {
+    description: 'Full poteto-mode delegate for playbook steps. Reads poteto-mode SKILL.md in full before work; do not substitute a generic subagent.',
+    mode: 'subagent',
+    model: delegateModel,
+    system: delegateSystem,
   },
 }
 
