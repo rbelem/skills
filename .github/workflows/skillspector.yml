@@ -44,5 +44,8 @@ jobs:
       - name: pstack port residue check
         run: node scripts/port-pstack.mjs --residue-only
 
+      - name: Model pin check
+        run: node scripts/check-models.mjs --allow-missing-list
+
       - name: SkillSpector scan
         run: ./scripts/scan-skills.sh
