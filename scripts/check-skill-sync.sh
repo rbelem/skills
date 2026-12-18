@@ -77,6 +77,7 @@ done
 # --- an opencode skills entry that does not link into the repo ------------
 if [[ -d "$OPENCODE_SKILLS" ]]; then
     for entry in "$OPENCODE_SKILLS"/*/; do
+        entry="${entry%/}"
         name="$(basename "$entry")"
         [[ -e "$entry" ]] || continue
         if [[ ! -L "$entry" ]]; then
