@@ -31,8 +31,8 @@ BASELINE_DIR=".skillspector-baselines"
 if ! command -v "$BIN" >/dev/null 2>&1; then
   echo "scan-skills: FAIL scanner '$BIN' not on PATH" >&2
   echo "scan-skills: the nix package lives in devbox-global (devbox.d/skillspector);" >&2
-  echo "scan-skills: outside the devbox shell use SKILLSPECTOR_BIN=\$HOME/.local/bin/skillspector" >&2
-  echo "scan-skills: with env -u PYTHONPATH - the uv install mixes in the profile's python3.14" >&2
+  echo "scan-skills: run inside the devbox shell, or set SKILLSPECTOR_BIN=<path-to-devbox skillspector>" >&2
+  echo "scan-skills: with env -u PYTHONPATH -u PYTHONHOME to keep the profile's python site-packages out" >&2
   exit 1
 fi
 
@@ -65,11 +65,9 @@ for skill in "${skills[@]}"; do
 
   # Exit 1 means the scanner found something; the report is still written.
   # Only a missing report is an error.
-  # The uv install at ~/.local/bin/skillspector runs under python3.13 while
-  # the devbox profile's python3.14 site-packages sit on PYTHONPATH: the
-  # child then mixes the two interpreters and dies with
-  # "No module named 'pydantic_core._pydantic_core'", producing no report.
-  # Strip the two for the child; the nix package does not need them.
+  # Strip PYTHONPATH/PYTHONHOME for the child so the shell profile's python
+  # site-packages do not leak into the scanner; the nix package does not
+  # need them.
   env -u PYTHONPATH -u PYTHONHOME "$BIN" "${args[@]}" >/dev/null 2>&1
 
   if [ ! -f "$out" ]; then

@@ -216,14 +216,17 @@ skillspector scan ./some-skill --no-llm --format sarif --output report.sarif
 skillspector baseline ./some-skill -o .skillspector-baseline.yaml   # accept current findings
 ```
 
-`--no-llm` keeps the scan static and offline. The binary comes from
-devbox-global (`devbox.d/skillspector`); inside the devbox shell, run it as
-`skillspector`. Outside one, the uv tool copy at `~/.local/bin/skillspector`
-needs a clean `PYTHONPATH`:
+`--no-llm` keeps the scan static and offline. The authoritative binary is
+`skillspector` on PATH from the devbox-global Nix flake
+(`devbox.d/skillspector`, v2.14.x); there is no other copy to fall back to.
+Strip the shell profile's `PYTHONPATH`/`PYTHONHOME` so its python
+site-packages do not leak into the scanner:
 
 ```bash
-env -u PYTHONPATH -u PYTHONHOME ~/.local/bin/skillspector scan ./some-skill --no-llm
+env -u PYTHONPATH -u PYTHONHOME skillspector scan ./some-skill --no-llm
 ```
+
+If a scan reports `analyzer_load_error`, report it verbatim — do not fall back to another copy.
 
 The `rbelem/skills` repo runs it as a pre-commit hook and a CI job — see
 `.githooks/pre-commit` and `.github/workflows/skillspector.yml`. A finding
