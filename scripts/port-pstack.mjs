@@ -26,6 +26,7 @@ const fork = resolve(val('--fork', '/home/rodrigo/Workspace/github.com/rbelem/sk
 const SUBSTITUTIONS = [
   ['~/.cursor/rules/pstack-models.mdc', '~/.config/opencode/pstack-models.md'],
   ['~/.cursor/rules/pstack-models.md', '~/.config/opencode/pstack-models.md'],
+  ['.cursor/rules/', '.opencode/rules/'],
   ['~/.cursor/skills/', '~/.config/opencode/skills/'],
   ['.cursor/skills/', '.opencode/skills/'],
   ['AskQuestion', 'question'],

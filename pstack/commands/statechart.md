@@ -1,5 +1,5 @@
 ---
-description: Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states
+description: Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart
 ---
 
 Invoke the `statechart` skill: call the skill tool with the exact id `statechart`, read its full instructions, and follow them end to end.

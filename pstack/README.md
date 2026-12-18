@@ -1,6 +1,6 @@
 # pstack (OpenCode port)
 
-Port of the **pstack** Cursor plugin by Lauren Tan ([poteto](https://github.com/poteto)) — source: <https://github.com/cursor/plugins/tree/main/pstack>, v0.15.48, MIT (see `LICENSE.upstream`).
+Port of the **pstack** Cursor plugin by Lauren Tan ([poteto](https://github.com/poteto)) — source: <https://github.com/cursor/plugins/tree/main/pstack>, v0.15.51, MIT (see `LICENSE.upstream`).
 
 This port targets **OpenCode**. Skill bodies are otherwise verbatim upstream prose with the mechanical substitutions below.
 
@@ -13,6 +13,7 @@ This port targets **OpenCode**. Skill bodies are otherwise verbatim upstream pro
 | the `Ask…Question` tool (one token upstream) | `question` tool |
 | Cursor rules file `pstack-models.md` (Cursor user config `rules` dir) | `~/.config/opencode/pstack-models.md` |
 | Cursor skills paths (user-level `~/…cursor…/skills`, workspace `.cursor`-relative) | `~/.config/opencode/skills/` / `.opencode/skills/` |
+| Cursor rules paths (workspace `.cursor/rules/`) | `.opencode/rules/` |
 | Cursor cloud agent | background agent |
 | `generalPurpose` / `general` subagent type | native agents `fixer` + `generalPurpose` alias, `oracle`, `investigator`; built-in `explore` for read-only recon |
 | `deslop` skill from `cursor-team-kit` | `stop-slop` skill (`/stop-slop`) |
@@ -61,7 +62,7 @@ Upstream's `poteto-agent` requires every delegate to read `poteto-mode/SKILL.md`
 ## Install
 
 ```sh
-# one pass: all 59 skills, 26 command wrappers, and the native V2 agents
+# one pass: all 60 skills, 27 command wrappers, and the native V2 agents
 # asks global vs project scope; --check previews and writes nothing
 scripts/install-pstack.sh
 ```
