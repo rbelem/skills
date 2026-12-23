@@ -232,6 +232,11 @@ The `rbelem/skills` repo runs it as a pre-commit hook and a CI job — see
 `.githooks/pre-commit` and `.github/workflows/skillspector.yml`. A finding
 there is a real signal, not noise: read the finding, fix the skill.
 
+Before escalating a finding on a previously accepted pinned version,
+consult [audit-acceptances.md](audit-acceptances.md): match the skill name
+and pinned version/commit exactly, and treat only an exact match as
+accepted.
+
 ## Skill-to-Agent Assignment
 
 Agent skill assignments live in:
@@ -302,6 +307,7 @@ Example: `diagnose` was referenced in the `oracle` agent's skills list. Before d
 | `~/.config/opencode/opencode.jsonc` | OpenCode core config: plugins, providers, MCP servers |
 | `~/.config/opencode/AGENTS.md` | Global steering rules |
 | `~/.config/opencode/docs/` | Topic docs (`web-wigolo.md`, `web-webmcp.md`, `session-transcripts.md`) |
+| [audit-acceptances.md](audit-acceptances.md) | Risk-acceptance ledger — pinned keep decisions; consult before escalating a previously accepted pinned version |
 
 ## When to Use This Skill
 
