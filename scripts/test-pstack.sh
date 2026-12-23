@@ -52,9 +52,19 @@ node_supported() {
 }
 
 STATECHART_NODE="${STATECHART_NODE:-}"
-if [[ -n "$STATECHART_NODE" && ! -x "$STATECHART_NODE" ]]; then
-    echo "test-pstack: STATECHART_NODE=$STATECHART_NODE is not executable" >&2
-    STATECHART_NODE=""
+if [[ -n "$STATECHART_NODE" ]]; then
+    if [[ "$STATECHART_NODE" != */* ]]; then
+        echo "test-pstack: STATECHART_NODE=$STATECHART_NODE must be a path containing '/' (bare command names are not allowed)" >&2
+        exit 1
+    fi
+    if [[ ! -x "$STATECHART_NODE" ]]; then
+        echo "test-pstack: STATECHART_NODE=$STATECHART_NODE is not executable" >&2
+        exit 1
+    fi
+    if ! node_supported "$STATECHART_NODE"; then
+        echo "test-pstack: STATECHART_NODE=$STATECHART_NODE ($("$STATECHART_NODE" --version 2>/dev/null)) is not a supported Node (expected 22.18-22.x / 23.6-25.x)" >&2
+        exit 1
+    fi
 fi
 if [[ -z "$STATECHART_NODE" ]] && command -v node >/dev/null 2>&1 && node_supported "$(command -v node)"; then
     STATECHART_NODE="$(command -v node)"
@@ -76,11 +86,10 @@ if [[ -z "$STATECHART_NODE" ]]; then
     unset _candidate
 fi
 if [[ -z "$STATECHART_NODE" ]]; then
-    echo "test-pstack: no supported Node (22.18-22.x / 23.6-25.x) found; falling back to PATH node" >&2
-    STATECHART_NODE="node"
-else
-    echo "test-pstack: statechart node: $STATECHART_NODE ($("$STATECHART_NODE" --version 2>/dev/null))"
+    echo "test-pstack: no supported Node (22.18-22.x / 23.6-25.x) found" >&2
+    exit 1
 fi
+echo "test-pstack: statechart node: $STATECHART_NODE ($("$STATECHART_NODE" --version 2>/dev/null))"
 export STATECHART_NODE
 if [[ "$STATECHART_NODE" == */* ]]; then
     PATH="$(dirname "$STATECHART_NODE"):$PATH"
